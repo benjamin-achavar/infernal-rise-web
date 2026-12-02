@@ -4,7 +4,6 @@
 [![Engine Electron](https://img.shields.io/badge/Motor-Electron%20Desktop-47848F?style=for-the-badge&logo=electron)](https://github.com/benjamin-achavar/infernal-rise-web)
 [![itch.io](https://img.shields.io/badge/itch.io-Infernal%20Rise%20Roguelite-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://benja1005.itch.io/infernal-rise-roguelite)
 [![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-success?style=for-the-badge&logo=github)](https://github.com/benjamin-achavar/infernal-rise-web/releases/tag/v2.0.0)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-benjamin--achavar%2Finfernal--rise--web-181717?style=for-the-badge&logo=github)](https://github.com/benjamin-achavar/infernal-rise-web)
 [![License: MIT](https://img.shields.io/badge/Licencia-MIT-yellow.svg?style=for-the-badge)](./LICENSE)
 
 ---
@@ -20,6 +19,14 @@
 > 🔥 **Precuela académica en Unity 2D:** Puedes explorar el prototipo original del proyecto en [`InfernalRise-INACAP`](https://github.com/benjamin-achavar/InfernalRise-INACAP).
 
 **Autor**: Benjamín Arriagada Achavar ([@benjamin-achavar](https://github.com/benjamin-achavar))
+
+---
+
+## 🎮 Vista Previa del Juego
+
+<p align="center">
+  <img src="./docs/images/infernal-rise-preview.png" width="760" alt="Infernal Rise Roguelite 2.0 — Menú Principal" />
+</p>
 
 ---
 
