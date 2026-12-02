@@ -1,22 +1,41 @@
 # Infernal Rise Roguelite (Videojuego Nativo de Escritorio PC — Roguelite de Acción y Plataformas Vertical)
 
-[![Platform Windows](https://img.shields.io/badge/Plataforma-Windows%20PC-0078D6?style=for-the-badge&logo=windows)](https://github.com/xBenja105/infernal-rise-web)
-[![Engine Electron](https://img.shields.io/badge/Motor-Electron%20Desktop-47848F?style=for-the-badge&logo=electron)](https://github.com/xBenja105/infernal-rise-web)
+[![Platform Windows](https://img.shields.io/badge/Plataforma-Windows%20PC-0078D6?style=for-the-badge&logo=windows)](https://github.com/benjamin-achavar/infernal-rise-web)
+[![Engine Electron](https://img.shields.io/badge/Motor-Electron%20Desktop-47848F?style=for-the-badge&logo=electron)](https://github.com/benjamin-achavar/infernal-rise-web)
 [![itch.io](https://img.shields.io/badge/itch.io-Infernal%20Rise%20Roguelite-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://benja1005.itch.io/infernal-rise-roguelite)
-[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-success?style=for-the-badge&logo=github)](https://github.com/xBenja105/infernal-rise-web/releases/tag/v2.0.0)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-xBenja105%2Finfernal--rise--web-181717?style=for-the-badge&logo=github)](https://github.com/xBenja105/infernal-rise-web)
+[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-success?style=for-the-badge&logo=github)](https://github.com/benjamin-achavar/infernal-rise-web/releases/tag/v2.0.0)
+[![GitHub Repo](https://img.shields.io/badge/GitHub-benjamin--achavar%2Finfernal--rise--web-181717?style=for-the-badge&logo=github)](https://github.com/benjamin-achavar/infernal-rise-web)
+[![License: MIT](https://img.shields.io/badge/Licencia-MIT-yellow.svg?style=for-the-badge)](./LICENSE)
 
 ---
 
 ### 📥 DESCARGA DIRECTA (SOLO PARA JUGAR)
 
-[![DESCARGAR JUEGO COMPLETO (.EXE PARA WINDOWS)](https://img.shields.io/badge/DESCARGAR%20INFERNAL%20RISE-EJECUTABLE%20PORTABLE%20(.EXE)-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/xBenja105/infernal-rise-web/releases/download/v2.0.0/Infernal.Rise.2.0.0.exe)
+[![DESCARGAR JUEGO COMPLETO (.EXE PARA WINDOWS)](https://img.shields.io/badge/DESCARGAR%20INFERNAL%20RISE-EJECUTABLE%20PORTABLE%20(.EXE)-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/benjamin-achavar/infernal-rise-web/releases/download/v2.0.0/Infernal.Rise.2.0.0.exe)
 
 > 💡 **¿Solo quieres jugar sin ver el código ni instalar dependencias?**
 > 1. Haz clic en el botón verde superior para descargar **`Infernal.Rise.2.0.0.exe`**.
 > 2. Haz doble clic en el archivo descargado para comenzar a jugar de inmediato (es **100% portable**, no requiere instalación, ni Node.js, ni comandos).
 
-**Autor**: Benjamín Arriagada ([@xBenja105](https://github.com/xBenja105))
+> 🔥 **Precuela académica en Unity 2D:** Puedes explorar el prototipo original del proyecto en [`InfernalRise-INACAP`](https://github.com/benjamin-achavar/InfernalRise-INACAP).
+
+**Autor**: Benjamín Arriagada Achavar ([@benjamin-achavar](https://github.com/benjamin-achavar))
+
+---
+
+## 📑 Tabla de Contenidos
+
+- [¿Qué es Infernal Rise?](#️-qué-es-infernal-rise)
+- [La Campaña: Los Pisos de la Gran Torre](#️-la-campaña-los-pisos-de-la-gran-torre)
+- [Arquitectura y Variedad de Plataformas](#-arquitectura-y-variedad-de-plataformas-cero-texturas-flotando)
+- [Combate, Progresión In-Run y Armamento](#️-combate-progresión-in-run-y-armamento)
+- [Secretos y Encuentros Especiales](#️-secretos-y-encuentros-especiales)
+- [Menús, Audio y Calidad de Vida](#️-menús-audio-y-calidad-de-vida)
+- [Controles](#️-controles)
+- [Arquitectura Modular del Código](#-arquitectura-modular-del-código)
+- [Cómo Jugar o Desarrollar en PC](#-cómo-jugar-o-desarrollar-en-pc)
+- [Tecnologías y Rendimiento](#-tecnologías-y-rendimiento)
+- [Licencia](#-licencia)
 
 ---
 
@@ -130,16 +149,49 @@ Compatible con detección automática de Teclado, Ratón y Mandos (Xbox, PlaySta
 
 ---
 
+## 🧩 Arquitectura Modular del Código
+
+El juego separa la capa de escritorio Electron del motor Canvas 2D y los sistemas de gameplay:
+
+```text
+infernal-rise-web/
+├── .github/workflows/
+│   └── deploy-itchio.yml      # CI/CD: compilación Windows y publicación automática en itch.io
+├── assets/                    # Sprites de jefes, fondos, fuentes vendored y recursos visuales
+├── build/                     # Íconos y recursos de empaquetado Electron Builder
+├── js/
+│   ├── game.js                # Bucle principal (60 FPS), cámara, colisiones y estado global
+│   ├── entities.js            # Jugador (Kael), enemigos, jefes, proyectiles y reliquias
+│   ├── levels.js              # Generación procedural de pisos, biomas y arquitectura anclada
+│   ├── weapons.js             # Armas pasivas, evoluciones y familiares rescatables
+│   ├── progression.js         # Economía de almas, santuario de mejoras y persistencia localStorage
+│   ├── audio.js               # Motor de síntesis Web Audio API y ambientación dinámica
+│   ├── particles.js           # Sistema de partículas (lava, clima, chispas, impactos)
+│   ├── sprites.js             # Carga y renderizado de animaciones por frame
+│   ├── dialogues.js           # Diálogos de NPCs, altares y encuentros especiales
+│   ├── cutscenes.js           # Secuencias narrativas y transiciones entre pisos
+│   └── localization.js        # Sistema bilingüe ES / EN en tiempo real
+├── scripts/
+│   └── deploy-itch.js         # Script CLI de publicación hacia itch.io vía Butler
+├── electron-main.js           # Proceso principal de Electron Desktop
+├── preload.js                 # Puente seguro IPC de Electron
+├── index.html                 # Contenedor HUD y Canvas 2D
+├── styles.css                 # Estilizado arcade retro e interfaz de menús
+└── package.json               # Scripts de desarrollo, empaquetado NSIS/portable y dependencias
+```
+
+---
+
 ## 🚀 Cómo Jugar o Desarrollar en PC
 
 ### Modo Jugador (Sin Instalar Nada)
-1. Descarga el ejecutable desde [GitHub Releases](https://github.com/xBenja105/infernal-rise-web/releases/tag/v2.0.0).
+1. Descarga el ejecutable desde [GitHub Releases](https://github.com/benjamin-achavar/infernal-rise-web/releases/tag/v2.0.0).
 2. Ejecuta `Infernal.Rise.2.0.0.exe` directamente.
 
 ### Modo Desarrollador (Node.js & Electron)
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/xBenja105/infernal-rise-web.git
+git clone https://github.com/benjamin-achavar/infernal-rise-web.git
 cd infernal-rise-web
 
 # 2. Instalar dependencias
@@ -161,3 +213,9 @@ npm run dist:portable
 - **Motor de Audio:** Web Audio API procedural con síntesis polifónica, reverberación de caverna, ambientación de lluvia/viento y filtro pasa-bajos (*lowpass*) dinámico en menús y pausas.
 - **Físicas:** AABB con inercia cinemática para plataformas móviles, rebotes elásticos, escaleras y muros destructibles.
 - **Persistencia:** Almacenamiento local seguro (`localStorage`) con soporte para exportar e importar partidas en formato JSON.
+
+---
+
+## 📄 Licencia
+
+Este proyecto se distribuye bajo la licencia **MIT**. Consulta el archivo [LICENSE](./LICENSE) para más información.
