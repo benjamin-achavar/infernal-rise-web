@@ -510,8 +510,12 @@ export class TilePhysics {
     let bestX = null;
     let bestDist = Infinity;
 
-    for (let c = minCol; c <= maxCol; c++) {
-      if (!this._isDroppableTile(c, footRow)) continue;
+    let c = minCol;
+    while (c <= maxCol) {
+      if (!this._isDroppableTile(c, footRow)) {
+        c++;
+        continue;
+      }
       let spanStart = c;
       let spanEnd = c;
       while (spanStart > 0 && (this._isDroppableTile(spanStart - 1, footRow) || !this.isSolidTile(spanStart - 1, footRow))) {
@@ -523,12 +527,15 @@ export class TilePhysics {
       }
       const leftPx = spanStart * TILE_SIZE + 0.5;
       const rightPx = (spanEnd + 1) * TILE_SIZE - body.w - 0.5;
-      if (rightPx < leftPx) continue;
+      if (rightPx < leftPx) {
+        c = spanEnd + 1;
+        continue;
+      }
 
       const candidateX = Math.max(leftPx, Math.min(rightPx, body.x));
       const dist = Math.abs(candidateX - body.x);
       if (dist > 14 || dist >= bestDist) {
-        c = spanEnd;
+        c = spanEnd + 1;
         continue;
       }
 
@@ -547,7 +554,7 @@ export class TilePhysics {
         bestDist = dist;
         bestX = candidateX;
       }
-      c = spanEnd;
+      c = spanEnd + 1;
     }
     return bestX;
   }

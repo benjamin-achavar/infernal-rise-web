@@ -84,7 +84,7 @@ export class TilemapRenderer {
         } else if (t === TILE_TYPES.CRUMBLE) {
           const st = tilePhysics.crumbleStates.get(r * tilePhysics.cols + c);
           if (st && st.state !== 'broken') {
-            const jx = st.state === 'shaking' ? Math.round((Math.random() - 0.5) * 3) : 0;
+            const jx = st.state === 'shaking' ? Math.round(Math.sin(time * 55 + c * 3 + r) * 1.5) : 0;
             const stamp = biome.topMid[0];
             if (stamp) ctx.drawImage(stamp, dx + jx, dy, TILE_SIZE, TILE_SIZE);
             ctx.fillStyle = st.state === 'shaking' ? '#ef4444' : '#f59e0b';

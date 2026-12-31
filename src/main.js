@@ -1512,6 +1512,6 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.addEventListener('DOMContentLoaded', () => {
     const game = new InfernalRiseGame();
     window.game = game;
-    game.boot();
+    game.boot().catch((err) => console.error(err));
   });
 }

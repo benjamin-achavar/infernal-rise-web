@@ -90,8 +90,9 @@ export class CombatEngine {
       if (rectsOverlap(hitbox, box)) {
         u.broken = true;
         this.vfx?.spawnSparks?.(u.x, u.y - 6, 8, '#fbbf24', 110);
-        room.pickups.push({ x: u.x, y: u.y - 6, vy: -85, vx: (Math.random() - 0.5) * 40, kind: 'soul', value: 12 });
-        if (Math.random() < 0.28) {
+        const urnSeed = Math.abs(Math.round(u.x * 13 + u.y * 7 + (player.hp || 0)));
+        room.pickups.push({ x: u.x, y: u.y - 6, vy: -85, vx: ((urnSeed % 17) - 8) * 2.5, kind: 'soul', value: 12 });
+        if (urnSeed % 4 === 0) {
           room.pickups.push({ x: u.x + 3, y: u.y - 6, vy: -95, vx: 20, kind: 'heal', value: 10 });
         }
         if (hitbox.dir === 'down' && player.applyPogoBounce) player.applyPogoBounce();

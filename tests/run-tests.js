@@ -781,7 +781,7 @@ test('18. Cero crashes en ataque a distancia (flyingEye/ghost/necromancer/angel)
   // 3) AudioEngine y LightingPass ignoran entradas inválidas / NaN sin lanzar excepciones
   const audio = new AudioEngine();
   audio.resume();
-  audio.applyVolumes(NaN, Infinity, -2);
+  audio.applyVolumes(Number.NaN, Infinity, -2);
   audio.setPaused(true);
   audio.playSwing(1);
   audio.playHit(true);
@@ -793,7 +793,7 @@ test('18. Cero crashes en ataque a distancia (flyingEye/ghost/necromancer/angel)
       createElement: () => ({ width: 640, height: 360, getContext: () => ({}) })
     };
     const lighting = new LightingPass();
-    lighting.addLight(NaN, 100, 80);
+    lighting.addLight(Number.NaN, 100, 80);
     lighting.addLight(100, 100, -10);
     lighting.addLight(120, 140, 70, '#ff9248', 0.8);
     assert.equal(lighting.lights.length, 1, 'LightingPass debe descartar luces NaN o radio inválido');
@@ -1346,7 +1346,7 @@ test('23. Regresión de debugging exhaustivo: sanitización de guardado, física
   assert.equal(combat._pendingChainLightning, null);
   assert.equal(combat.sawClock, 0);
 
-  combat.update(NaN, player, room, null, null, null);
+  combat.update(Number.NaN, player, room, null, null, null);
   combat.update(0, player, room, null, null, null);
 
   // Fuego Sagrado que expira en el aire sin impactar suelo NO crea zona de fuego
@@ -1414,7 +1414,7 @@ test('23. Regresión de debugging exhaustivo: sanitización de guardado, física
   deadPlayer.dead = true;
   boss.x = 2;
   boss.vx = -200;
-  boss.update(NaN, deadPlayer, tpBorder, combat, []);
+  boss.update(Number.NaN, deadPlayer, tpBorder, combat, []);
   boss.stepPhysics(tpBorder, 1 / 60);
   assert.ok(Number.isFinite(boss.x) && boss.x >= 16, 'BossActor soporta dt inválido y queda contenido en arena');
 
