@@ -2,1002 +2,199 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#030105">
-  <title>Infernal Rise Roguelite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INFERNAL RISE</title>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="game-wrapper">
-    <canvas id="game-canvas" width="960" height="540"></canvas>
+  <div id="game-viewport">
+    <canvas id="game-canvas" width="640" height="360"></canvas>
 
-    <!-- Low HP Danger Vignette -->
-    <div id="low-hp-vignette" class="low-hp-vignette hidden"></div>
-
-    <!-- In-Game HUD -->
-    <div id="hud">
-      <div class="hud-top">
-        <div class="hud-top-left">
-          <div class="death-counter">
-            <span class="skull-icon"></span>
-            <span id="death-count">0</span>
-          </div>
-
-          <div class="economy-counters">
-            <div class="currency-pill souls-pill" title="Almas recolectadas">
-              <span class="currency-icon">🔮</span>
-              <span id="hud-souls-count">0</span>
-            </div>
-            <div class="currency-pill shards-pill" title="Fragmentos de Humanidad (obtenidos al vencer jefes)">
-              <span class="currency-icon">💠</span>
-              <span id="hud-shards-count">0</span>
-            </div>
-            <div class="currency-pill ashes-pill" title="Cenizas de Penitencia (+15% multi permanente)">
-              <span class="currency-icon">🔥</span>
-              <span id="hud-ashes-count">0</span>
-            </div>
-          </div>
-
-          <!-- In-Run Level & Soul XP Bar -->
-          <div class="hud-xp-container" title="Nivel del Ascenso y Experiencia">
-            <span class="hud-level-badge">NV.<span id="hud-run-level">1</span></span>
-            <div class="hud-xp-track">
-              <div id="hud-xp-fill" class="hud-xp-fill" style="width: 0%;"></div>
-            </div>
-          </div>
+    <!-- PANTALLA DE CARGA -->
+    <div id="loading-screen" class="overlay-screen">
+      <div class="loading-box">
+        <div class="game-emblem">INFERNAL RISE</div>
+        <div class="loading-track">
+          <div id="loading-fill" class="loading-fill"></div>
         </div>
-        <!-- Center Section: Dedicated Floor Badge & Dynamic Combat Pills below it -->
-        <div class="hud-top-center">
-          <div id="hud-floor-badge" class="hud-floor-pill"></div>
-          <!-- Dynamic Scores: Frenesí de Impactos & Tributo del Averno -->
-          <div id="hud-combo-container" class="hud-combo-wrapper">
-            <div id="hud-bonk-combo" class="hud-bonk-pill hidden">🔥 IMPACTO ×1!</div>
-            <div id="hud-balatro-score" class="hud-balatro-pill hidden" title="Tributo del Averno: Esencia 🔵 × Fervor 🔴 (×Cólera 🟣)">0 🔵 × +1 🔴</div>
-            <!-- Arcanos del Averno Activos -->
-            <div id="hud-jokers-container" class="hud-jokers-row" title="Arcanos del Averno Activos"></div>
-          </div>
-        </div>
-
-        <div class="hud-top-right">
-          <button id="btn-touch-pause" class="hud-pause-btn" title="Pausar juego" aria-label="Pausa">⏸</button>
-        </div>
+        <div id="loading-label" class="loading-label">INICIALIZANDO AVERNO...</div>
       </div>
-
-      <!-- Active Rogue-lite Boons & Autonomous Weapons -->
-      <div id="hud-active-boons" class="hud-boons-bar"></div>
-      <div id="hud-passive-weapons" class="hud-weapons-bar"></div>
-
-      <!-- Boss HUD (Top Center) -->
-      <div id="boss-hud">
-        <div id="boss-name" class="boss-name">AZGALOR, EL ABRASADOR</div>
-        <div class="boss-bar-outer">
-          <div id="boss-health-fill" class="boss-bar-inner"></div>
-        </div>
-      </div>
-
-      <!-- Boss Defeat & Gothic Announcement Banner -->
-      <div id="boss-defeat-banner" class="boss-defeat-banner hidden" style="display: none;">
-        <div id="defeat-banner-icon" class="defeat-crown">👑</div>
-        <div id="defeat-banner-title" class="defeat-title">¡JEFE DERROTADO!</div>
-        <div id="defeat-banner-subtitle" class="defeat-subtitle">Despoja el Cofre de Reliquia y cruza el Portal para ascender</div>
-      </div>
-
-      <!-- Radar Vertical de Torre (Minimapa) -->
-      <div id="tower-radar" class="tower-radar hidden" title="Radar de Ascenso de la Torre">
-        <div class="radar-header">
-          <span class="radar-goal-icon" id="radar-goal-icon" title="Cima / Portal">👑</span>
-        </div>
-        <div class="radar-track" id="radar-track">
-          <div class="radar-track-line"></div>
-          <div id="radar-markers" class="radar-markers"></div>
-          <div id="radar-player-marker" class="radar-player-marker" title="Kael (Tu posición)">
-            <div class="radar-player-arrow">◀</div>
-            <div class="radar-player-dot"></div>
-          </div>
-        </div>
-        <div class="radar-footer">
-          <span class="radar-base-icon" title="Base del Abismo">🔥</span>
-          <div id="radar-altitude-text" class="radar-altitude-text">0m</div>
-        </div>
-      </div>
-
-      <!-- Interaction Badge -->
-      <div id="interaction-badge">[E] Hablar</div>
     </div>
 
-    <!-- Dialogue Modal -->
-    <div id="dialogue-modal">
-      <div class="dialogue-content">
-        <div class="dialogue-portrait">
-          <canvas id="dialogue-portrait-canvas" width="96" height="96"></canvas>
+    <!-- HUD EN PARTIDA (SIN EMOJIS, PIXEL-GOTHIC MINIMALISTA) -->
+    <div id="hud" class="hidden">
+      <div id="hud-low-hp" class="low-hp-vignette hidden"></div>
+      <div class="hud-top-left">
+        <div class="vital-frame">
+          <div class="bar-row">
+            <span class="bar-tag">VIDA</span>
+            <div class="bar-track hp-track">
+              <div id="hud-hp-ghost" class="bar-ghost"></div>
+              <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+              <span id="hud-hp-text" class="bar-text">100 / 100</span>
+            </div>
+          </div>
+          <div class="bar-row">
+            <span class="bar-tag">ARCANO</span>
+            <div class="bar-track mana-track">
+              <div id="hud-mana-fill" class="bar-fill mana-fill"></div>
+            </div>
+          </div>
+          <div class="flasks-row">
+            <span class="bar-tag">FRASCOS [Q]</span>
+            <div id="hud-flasks" class="flasks-list"></div>
+          </div>
         </div>
-        <div class="dialogue-text-wrap">
-          <div id="dialogue-speaker" class="dialogue-speaker">Kael</div>
-          <div id="dialogue-text" class="dialogue-text">...</div>
-          <div class="dialogue-prompt">Pulsa [Espacio] o [E] para continuar ▶</div>
+        <div id="hud-relics" class="relics-row"></div>
+        <div class="hud-meta-row">
+          <div class="weapon-badges-bar">
+            <div id="hud-weapon" class="weapon-badge">Sable Penitente</div>
+            <div id="hud-subweapon" class="subweapon-badge">Kunai Veloz</div>
+            <div id="hud-weapon-state" class="weapon-state-badge hidden"></div>
+          </div>
+          <div id="hud-synergies" class="synergy-row"></div>
+          <div id="hud-abilities" class="abilities-row"></div>
+        </div>
+      </div>
+
+      <div class="hud-top-right">
+        <div id="hud-stage" class="stage-pill">SANTUARIO</div>
+        <div id="hud-timer" class="timer-pill hidden">00:00.0</div>
+        <canvas id="hud-minimap" class="hud-minimap hidden" width="144" height="58"></canvas>
+        <div class="souls-pill">
+          <span class="souls-diamond"></span>
+          <span class="souls-label">ALMAS</span>
+          <strong id="hud-souls">0</strong>
+        </div>
+        <div id="hud-dice" class="dice-pill hidden">DADOS: 0</div>
+        <div id="hud-streak" class="streak-pill hidden"></div>
+        <div id="hud-vow" class="vow-pill hidden"></div>
+        <div id="hud-style" class="style-pill hidden">
+          <div class="style-head">
+            <span class="style-label">ESTILO</span>
+            <strong id="hud-style-rank">D</strong>
+          </div>
+          <div class="style-track"><div id="hud-style-fill" class="style-fill"></div></div>
+          <span id="hud-style-bonus" class="style-bonus">ESTÁNDAR</span>
+        </div>
+        <div id="hud-quest" class="quest-tracker hidden"></div>
+        <div id="hud-toasts" class="toast-stack"></div>
+      </div>
+
+      <div id="hud-prompt" class="world-prompt hidden"></div>
+
+      <div id="hud-boss" class="boss-bar-wrap hidden">
+        <div class="boss-title-row">
+          <span class="boss-crest"></span>
+          <span id="hud-boss-name" class="boss-name">GUARDIÁN</span>
+          <span class="boss-crest"></span>
+        </div>
+        <div class="boss-track">
+          <div id="hud-boss-fill" class="boss-fill"></div>
+        </div>
+        <div class="boss-posture-track">
+          <div id="hud-boss-posture-fill" class="boss-posture-fill"></div>
         </div>
       </div>
     </div>
 
-    <!-- Main Menu Screen (Nueva Vista Reestructurada & Organizada) -->
-    <div id="main-menu" class="screen-overlay">
-      <div class="menu-backdrop-glow"></div>
-
-      <!-- VISTA 1: MENÚ PRINCIPAL (HERO / INICIO) -->
-      <div id="menu-view-home" class="menu-subview active">
-        <div class="menu-hero-header">
-          <div class="menu-emblem">
-            <svg viewBox="0 0 100 100" class="emblem-svg" width="60" height="60">
-              <defs>
-                <linearGradient id="emblemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#ffd700" />
-                  <stop offset="50%" stop-color="#ff4500" />
-                  <stop offset="100%" stop-color="#800020" />
-                </linearGradient>
-                <filter id="emblemGlow">
-                  <feGaussianBlur stdDeviation="2.5" result="glow"/>
-                  <feComposite in="SourceGraphic" in2="glow" operator="over"/>
-                </filter>
-              </defs>
-              <path d="M50 6 L54 36 L88 18 L62 48 L94 68 L58 64 L50 94 L42 64 L6 68 L38 48 L12 18 L46 36 Z" fill="none" stroke="url(#emblemGrad)" stroke-width="2.5" filter="url(#emblemGlow)" />
-              <circle cx="50" cy="50" r="14" fill="#14060c" stroke="#d4af37" stroke-width="1.8" />
-              <path d="M50 42 L50 58 M42 50 L58 50" stroke="#ff3b30" stroke-width="2.5" />
-            </svg>
-          </div>
-
-          <h1 class="game-title">INFERNAL RISE <span class="title-roguelite-badge">ROGUELITE</span></h1>
-
-          <div class="menu-badge-row">
-            <span class="menu-version-pill">VERSIÓN 2.0</span>
-            <span class="menu-subtitle-text" data-i18n="game.subtitle">El Ascenso hacia la Redención</span>
-          </div>
+    <!-- MENÚ PRINCIPAL SOBRE EL SANTUARIO VIVO -->
+    <div id="main-menu" class="menu-overlay hidden">
+      <div class="menu-panel">
+        <div class="menu-header">
+          <div class="menu-kicker">CRÓNICAS DEL AVERNO</div>
+          <h1 class="game-title">INFERNAL RISE</h1>
+          <div class="menu-divider"></div>
         </div>
 
-        <div class="menu-buttons-organized">
-          <button id="btn-start" class="btn-infernal btn-primary-cta">
-            <span class="btn-text" data-i18n="menu.start">Comenzar Ascenso</span>
-          </button>
+        <nav class="menu-actions">
+          <button id="btn-continue-run" class="btn-gothic btn-primary hidden">CONTINUAR ASCENSIÓN</button>
+          <button id="btn-play" class="btn-gothic btn-primary">ENTRAR AL SANTUARIO</button>
+          <button id="btn-quick-run" class="btn-gothic">INICIAR ASCENSIÓN DIRECTA</button>
+          <button id="btn-archetype" class="btn-gothic">ARQUETIPO: PENITENTE DE CENIZA</button>
+          <button id="btn-boss-rush" class="btn-gothic hidden">DESAFÍO BOSS RUSH</button>
+          <button id="btn-ng-plus" class="btn-gothic hidden">MODO NG+ (DESACTIVADO)</button>
+          <button id="btn-codex" class="btn-gothic">CÓDICE, SINERGIAS Y LOGROS</button>
+          <button id="btn-settings" class="btn-gothic">AJUSTES Y CONTROLES</button>
+          <button id="btn-quit" class="btn-gothic btn-danger">SALIR AL ESCRITORIO</button>
+        </nav>
 
-          <button id="btn-infernal-mode" class="btn-infernal btn-mode-infernal">
-            <span class="btn-text" data-i18n="menu.infernal">Modo Infernal</span>
-          </button>
-
-          <div class="menu-secondary-row">
-            <button id="btn-open-codex" class="btn-infernal btn-subnav">
-              <span data-i18n="menu.codex">Códice</span>
-            </button>
-            <button id="btn-open-wardrobe" class="btn-infernal btn-subnav">
-              <span data-i18n="menu.wardrobe">Aspectos</span>
-            </button>
-            <button id="btn-open-achievements" class="btn-infernal btn-subnav">
-              <span data-i18n="menu.achievements">Logros</span>
-            </button>
-            <button id="btn-open-settings" class="btn-infernal btn-subnav">
-              <span data-i18n="menu.settings">Configuración</span>
-            </button>
-          </div>
-
-          <button id="btn-quit-desktop" class="btn-infernal btn-danger" style="margin-top: 8px; width: 100%; font-size: 13px; padding: 10px 16px;">
-            <span data-i18n="menu.quit">Salir al Escritorio</span>
-          </button>
+        <div class="menu-stats">
+          <div class="stat-pill"><span>ALMAS</span><strong id="stat-souls">0</strong></div>
+          <div class="stat-pill"><span>VICTORIAS</span><strong id="stat-victories">0</strong></div>
+          <div class="stat-pill"><span>CAÍDAS</span><strong id="stat-deaths">0</strong></div>
+          <div class="stat-pill"><span>MEJOR RACHA</span><strong id="stat-streak">0</strong></div>
         </div>
 
-        <!-- Persistent Save Status Summary Bar -->
-        <div class="menu-player-summary-bar">
-          <div class="menu-summary-chip"><span class="chip-label" data-i18n="stat.souls">Almas</span> <b id="menu-stat-souls">0</b></div>
-          <div class="menu-summary-chip"><span class="chip-label" data-i18n="stat.shards">Humanidad</span> <b id="menu-stat-shards">0</b></div>
-          <div class="menu-summary-chip"><span class="chip-label" data-i18n="stat.ashes">Cenizas</span> <b id="menu-stat-ashes">0</b></div>
-          <div class="menu-summary-chip"><span class="chip-label" data-i18n="stat.deaths">Muertes</span> <b id="menu-stat-deaths">0</b></div>
-        </div>
-      </div>
-
-      <!-- VISTA 2: CÓDICE Y GUÍA DEL AVERNO -->
-      <div id="menu-view-codex" class="menu-subview hidden">
-        <div class="subview-header">
-          <h2 class="subview-title" data-i18n="codex.title">Códice del Averno</h2>
-          <div class="subview-subtitle">Manual de controles, sistemas y bestiario</div>
-          <div class="codex-tab-bar" style="display: flex; justify-content: center; gap: 12px; margin-top: 14px;">
-            <button id="tab-codex-guide" class="btn-infernal codex-tab-btn active" style="min-width: 170px;" data-i18n="codex.tab_guide">Guía y Controles</button>
-            <button id="tab-codex-bestiary" class="btn-infernal codex-tab-btn" style="min-width: 170px;" data-i18n="codex.tab_bestiary">Bestiario</button>
-          </div>
-        </div>
-
-        <div id="codex-guide-content" class="codex-content-scroll">
-          <!-- Sección 1: Controles -->
-          <div class="codex-card">
-            <h3 class="codex-card-title">Controles (Teclado y Mando)</h3>
-            <div class="codex-controls-grid">
-              <div class="control-key-item">
-                <span class="key-badge">[A] [D] / [◀] [▶]</span>
-                <span class="key-desc">Correr / Desplazarse</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">[W] [S] / [▲] [▼]</span>
-                <span class="key-desc">Trepar / Bajar Escaleras</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">[ESPACIO]</span>
-                <span class="key-desc">Saltar (Doble salto con mejora)</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">[Z] o [J] / Click</span>
-                <span class="key-desc">Ataque de Espada</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">[E]</span>
-                <span class="key-desc">Interactuar (Cofres, Altar, Ruleta)</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">[ESC]</span>
-                <span class="key-desc">Pausar Partida / Ajustes</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">🎮 Mando: Stick / D-Pad</span>
-                <span class="key-desc">Moverse / Trepar Escaleras</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">🎮 [A] (Xbox) / [✕] (PS)</span>
-                <span class="key-desc">Saltar / Avanzar Diálogos</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">🎮 [X] (Xbox) / [◻] (PS)</span>
-                <span class="key-desc">Ataque de Espada</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">🎮 [RB] / [B] / [◯]</span>
-                <span class="key-desc">Interactuar (Cofres, Altar, Ruleta)</span>
-              </div>
-              <div class="control-key-item">
-                <span class="key-badge">🎮 [Start] / [Options]</span>
-                <span class="key-desc">Pausar Partida</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Sección 2: El Refugio (Lobby) -->
-          <div class="codex-card">
-            <h3 class="codex-card-title">🏰 El Refugio (Lobby)</h3>
-            <div class="lobby-stations-grid">
-              <div class="station-feature-item">
-                <div class="station-icon">🎰</div>
-                <div class="station-info">
-                  <b>Ruleta de Armas (80 🔮)</b>
-                  <span>Consigue 3 sellos iguales para empezar la partida con un arma pasiva.</span>
-                </div>
-              </div>
-              <div class="station-feature-item">
-                <div class="station-icon">⛩️</div>
-                <div class="station-info">
-                  <b>Altar Mayor [E]</b>
-                  <span>Compra mejoras permanentes de Vida, Daño y Velocidad. Usa la Penitencia para ganar Cenizas.</span>
-                </div>
-              </div>
-              <div class="station-feature-item">
-                <div class="station-icon">🌀</div>
-                <div class="station-info">
-                  <b>Portal de la Torre</b>
-                  <span>Cruza el portal para iniciar el ascenso hacia la superficie.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Sección 3: Combate y Multiplicadores -->
-          <div class="codex-card">
-            <h3 class="codex-card-title">🃏 Combos y Tributo</h3>
-            <p class="codex-text">Encadena golpes y bajas consecutivas para activar multiplicadores y ganar muchas más almas.</p>
-          </div>
-
-          <!-- Sección 4: Armas y Aspectos -->
-          <div class="codex-card">
-            <h3 class="codex-card-title">🔱 Arsenal y Aspectos</h3>
-            <div class="lobby-stations-grid">
-              <div class="station-feature-item">
-                <div class="station-icon">🔱</div>
-                <div class="station-info">
-                  <b>Lanza Espectral</b>
-                  <span>Dispara jabalinas veloces que perforan enemigos en línea recta.</span>
-                </div>
-              </div>
-              <div class="station-feature-item">
-                <div class="station-icon">🌀</div>
-                <div class="station-info">
-                  <b>Chakram Ígneo</b>
-                  <span>Lanza discos cortantes que regresan dañando dos veces.</span>
-                </div>
-              </div>
-              <div class="station-feature-item">
-                <div class="station-icon">👑</div>
-                <div class="station-info">
-                  <b>Forma Ascendida</b>
-                  <span>Equipa 7 armas a la vez para desbloquear el aspecto sagrado alado.</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Bestiario del Averno -->
-        <div id="codex-bestiary-content" class="codex-content-scroll hidden">
-          <div id="bestiary-grid" class="bestiary-grid">
-            <!-- Populated dynamically by Game.renderBestiaryCodex() -->
-          </div>
-        </div>
-
-        <div class="subview-footer">
-          <button id="btn-back-codex" class="btn-infernal btn-back" data-i18n="menu.back">Volver al Menú</button>
-        </div>
-      </div>
-
-      <!-- VISTA: ARMARIO / ASPECTOS DE KAEL -->
-      <div id="menu-view-wardrobe" class="menu-subview hidden">
-        <div class="subview-header">
-          <h2 class="subview-title" data-i18n="wardrobe.title">Aspectos de Kael</h2>
-          <div class="subview-subtitle" data-i18n="wardrobe.subtitle">Selecciona la armadura y apariencia de combate</div>
-        </div>
-
-        <div class="wardrobe-scroll-container">
-          <div id="wardrobe-grid" class="wardrobe-grid">
-            <!-- Injected by Game.renderWardrobeUI() -->
-          </div>
-        </div>
-
-        <div class="subview-footer">
-          <button id="btn-back-wardrobe" class="btn-infernal btn-back" data-i18n="menu.back">Volver al Menú</button>
-        </div>
-      </div>
-
-      <!-- VISTA 3: AJUSTES Y GESTIÓN DE PROGRESO -->
-      <div id="menu-view-settings" class="menu-subview hidden">
-        <div class="subview-header">
-          <h2 class="subview-title" data-i18n="settings.title">Configuración</h2>
-          <div class="subview-subtitle" data-i18n="settings.subtitle">Audio, controles, pantalla y gestión del archivo de guardado</div>
-        </div>
-
-        <div class="settings-content-card">
-          <!-- Audio y Volumen -->
-          <div class="settings-group">
-            <h3 class="settings-group-title" data-i18n="settings.audio_title">Audio y Sonido</h3>
-            <div class="settings-slider-row">
-              <div class="slider-label-group">
-                <b data-i18n="settings.master_vol">Volumen General (Master)</b>
-                <span id="label-vol-master">80%</span>
-              </div>
-              <input type="range" id="slider-vol-master" min="0" max="100" value="80" class="infernal-slider">
-            </div>
-            <div class="settings-slider-row">
-              <div class="slider-label-group">
-                <b data-i18n="settings.sfx_vol">Efectos de Sonido (SFX)</b>
-                <span id="label-vol-sfx">65%</span>
-              </div>
-              <input type="range" id="slider-vol-sfx" min="0" max="100" value="65" class="infernal-slider">
-            </div>
-            <div class="settings-slider-row">
-              <div class="slider-label-group">
-                <b data-i18n="settings.bgm_vol">Música de Fondo (BGM)</b>
-                <span id="label-vol-music">40%</span>
-              </div>
-              <input type="range" id="slider-vol-music" min="0" max="100" value="40" class="infernal-slider">
-            </div>
-            <div class="settings-row" style="margin-top: 10px;">
-              <div class="settings-label">
-                <b data-i18n="settings.mute">Silenciar Audio</b>
-                <span data-i18n="settings.mute_desc">Activa o silencia el sonido del juego</span>
-              </div>
-              <button id="btn-sound-toggle" class="btn-infernal btn-toggle-sound">Sonido: ON</button>
-            </div>
-          </div>
-
-          <!-- Pantalla, Mando y Jugabilidad -->
-          <div class="settings-group">
-            <h3 class="settings-group-title" data-i18n="settings.display_title">Pantalla y Controles</h3>
-            <div class="settings-row">
-              <div class="settings-label">
-                <b data-i18n="settings.fullscreen">Modo Pantalla Completa</b>
-                <span data-i18n="settings.fullscreen_desc">Alterna entre ventana y pantalla completa (F11 / Alt+Enter)</span>
-              </div>
-              <button id="btn-toggle-fullscreen" class="btn-infernal" data-i18n="settings.fullscreen">Pantalla Completa</button>
-            </div>
-            <div class="settings-row">
-              <div class="settings-label">
-                <b data-i18n="settings.rumble">Vibración de Mando (Rumble)</b>
-                <span data-i18n="settings.rumble_desc">Respuesta háptica ante impactos al usar mando</span>
-              </div>
-              <button id="btn-toggle-rumble" class="btn-infernal">Vibración: ON</button>
-            </div>
-            <div class="settings-slider-row">
-              <div class="slider-label-group">
-                <b data-i18n="settings.shake">Sacudida de Pantalla (Screen Shake)</b>
-                <span id="label-screen-shake">100%</span>
-              </div>
-              <input type="range" id="slider-screen-shake" min="0" max="150" value="100" class="infernal-slider">
-            </div>
-            <div class="settings-row">
-              <div class="settings-label">
-                <b data-i18n="settings.lang">Idioma del Juego</b>
-                <span data-i18n="settings.lang_desc">Alternar entre Español e Inglés</span>
-              </div>
-              <button id="btn-toggle-language" class="btn-infernal" style="min-width: 170px;">Idioma: Español (ES)</button>
-            </div>
-          </div>
-
-          <!-- Reasignación de Teclas -->
-          <div class="settings-group">
-            <h3 class="settings-group-title" data-i18n="settings.controls_title">Reasignación de Teclas</h3>
-            <p class="settings-subtext" style="font-size: 13px; color: #94a3b8; margin: 0 0 12px 0;" data-i18n="settings.controls_desc">Haz clic en una tecla para reasignarla a cualquier tecla de tu teclado</p>
-            <div id="keybindings-list" class="keybindings-table">
-              <!-- Injected dynamically by Game.renderKeyRemapUI() -->
-            </div>
-            <button id="btn-reset-keybindings" class="btn-infernal" style="margin-top: 10px; font-size: 13px; width: auto;">Restablecer Teclas por Defecto</button>
-          </div>
-
-          <!-- Respaldo y Gestión de Partida -->
-          <div class="settings-group">
-            <h3 class="settings-group-title" data-i18n="settings.save_title">Gestión de Partida</h3>
-            <div class="settings-row">
-              <div class="settings-label">
-                <b data-i18n="settings.export">Exportar Partida</b>
-                <span data-i18n="settings.export_desc">Descarga un archivo .JSON con tu progreso actual</span>
-              </div>
-              <button id="btn-export-save" class="btn-infernal">Exportar JSON</button>
-            </div>
-            <div class="settings-row">
-              <div class="settings-label">
-                <b data-i18n="settings.import">Importar Partida</b>
-                <span data-i18n="settings.import_desc">Restaura tu progreso desde un archivo .JSON</span>
-              </div>
-              <div class="file-import-wrap">
-                <input type="file" id="input-import-save" accept=".json" style="display:none;">
-                <button id="btn-import-save-trigger" class="btn-infernal">Importar JSON</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-group">
-            <h3 class="settings-group-title">Estadísticas del Archivo</h3>
-            <div class="save-stats-grid">
-              <div class="stat-box">
-                <div class="stat-label">Almas en Posesión</div>
-                <div class="stat-value" id="settings-stat-souls" style="color: #e0aaff;">0</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Fragmentos de Jefes</div>
-                <div class="stat-value" id="settings-stat-shards" style="color: #caf0f8;">0</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Cenizas de Penitencia</div>
-                <div class="stat-value" id="settings-stat-ashes" style="color: #ff5722;">0</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-label">Muertes Sufridas</div>
-                <div class="stat-value" id="settings-stat-deaths" style="color: #ff4757;">0</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="settings-group danger-group">
-            <h3 class="settings-group-title" style="color: #ff4757;">Zona de Peligro</h3>
-            <div class="settings-row">
-              <div class="settings-label">
-                <b style="color: #ff6b6b;" data-i18n="settings.reset">Borrar Progreso</b>
-                <span data-i18n="settings.reset_desc">Elimina permanentemente el archivo de guardado local</span>
-              </div>
-              <button id="btn-reset-save" class="btn-infernal btn-danger" data-i18n="settings.reset">Borrar Progreso</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="subview-footer">
-          <button id="btn-back-settings" class="btn-infernal btn-back" data-i18n="menu.back">Volver al Menú</button>
-        </div>
-      </div>
-
-      <!-- VISTA 4: LOGROS DEL AVERNO -->
-      <div id="menu-view-achievements" class="menu-subview hidden">
-        <div class="subview-header">
-          <h2 class="subview-title" data-i18n="menu.achievements">Logros</h2>
-          <div class="subview-subtitle">Desafíos completados y recompensas desbloqueadas</div>
-        </div>
-
-        <div class="achievements-summary-header">
-          <div class="achievements-progress-bar-wrap">
-            <div id="achievements-progress-bar" class="achievements-progress-bar" style="width: 0%;"></div>
-          </div>
-          <div id="achievements-progress-text" class="achievements-progress-text">0 / 12 Desbloqueados (0%)</div>
-        </div>
-
-        <div id="achievements-grid" class="achievements-grid">
-          <!-- Dynamically populated via renderAchievementsUI() -->
-        </div>
-
-        <div class="subview-footer">
-          <button id="btn-back-achievements" class="btn-infernal btn-back" data-i18n="menu.back">Volver al Menú</button>
+        <div class="controls-hint">
+          A/D Mover · Espacio Saltar · Tab/R Arma · T Subarma · U Magia · G Arte · Ctrl/V Esquive · L/C Parry · E Ejecutar/Gancho · M Diario · N Mapa
         </div>
       </div>
     </div>
 
-    <!-- Intro Lore Screen -->
-    <div id="intro-screen" class="screen-overlay hidden">
-      <div class="intro-text-box">
-        <p id="intro-typewriter"></p>
-      </div>
-      <div class="continue-prompt">Pulsa espacio para continuar</div>
-    </div>
-
-    <!-- Pause Screen -->
-    <div id="pause-screen" class="screen-overlay hidden">
-      <h2 class="game-title" style="font-size: 42px;" data-i18n="pause.title">Pausa</h2>
-      <div class="menu-buttons">
-        <button id="btn-resume" class="btn-infernal" data-i18n="pause.resume">Reanudar</button>
-        <button id="btn-pause-settings" class="btn-infernal" data-i18n="pause.settings">Configuración</button>
-        <button id="btn-restart" class="btn-infernal" data-i18n="pause.restart">Reiniciar Nivel</button>
-        <button id="btn-quit" class="btn-infernal" data-i18n="pause.quit">Menú Principal</button>
-        <button id="btn-pause-quit-desktop" class="btn-infernal btn-danger" data-i18n="pause.desktop">Salir al Escritorio</button>
-      </div>
-    </div>
-
-    <!-- In-Game Settings Modal (Accessible during run) -->
-    <div id="modal-ingame-settings" class="screen-overlay hidden" style="z-index: 1001;">
-      <div class="modal-box settings-modal-box">
-        <h3 class="modal-title" data-i18n="settings.title_short">Configuración</h3>
-        <div class="settings-slider-row">
-          <div class="slider-label-group">
-            <b data-i18n="settings.master_vol">Volumen General</b>
-            <span id="pause-label-vol-master">80%</span>
-          </div>
-          <input type="range" id="pause-slider-vol-master" min="0" max="100" value="80" class="infernal-slider">
+    <!-- MENÚ DE PAUSA -->
+    <div id="pause-menu" class="modal-backdrop hidden">
+      <div class="gothic-modal compact-modal">
+        <div class="modal-head">
+          <h2>ASCENSIÓN EN PAUSA</h2>
+          <p>El abismo aguarda en silencio.</p>
         </div>
-        <div class="settings-slider-row">
-          <div class="slider-label-group">
-            <b data-i18n="settings.sfx_vol">Efectos (SFX)</b>
-            <span id="pause-label-vol-sfx">65%</span>
-          </div>
-          <input type="range" id="pause-slider-vol-sfx" min="0" max="100" value="65" class="infernal-slider">
-        </div>
-        <div class="settings-slider-row">
-          <div class="slider-label-group">
-            <b data-i18n="settings.bgm_vol">Música (BGM)</b>
-            <span id="pause-label-vol-music">40%</span>
-          </div>
-          <input type="range" id="pause-slider-vol-music" min="0" max="100" value="40" class="infernal-slider">
-        </div>
-        <div class="settings-slider-row">
-          <div class="slider-label-group">
-            <b data-i18n="settings.shake">Sacudida de Pantalla</b>
-            <span id="pause-label-screen-shake">100%</span>
-          </div>
-          <input type="range" id="pause-slider-screen-shake" min="0" max="150" value="100" class="infernal-slider">
-        </div>
-        <div class="settings-row" style="margin-top: 10px;">
-          <button id="pause-btn-fullscreen" class="btn-infernal" style="width: 100%;" data-i18n="settings.fullscreen">Pantalla Completa</button>
-        </div>
-        <div class="modal-actions" style="margin-top: 18px;">
-          <button id="btn-close-ingame-settings" class="btn-infernal" data-i18n="pause.back">Volver a Pausa</button>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn-gothic btn-primary">CONTINUAR</button>
+          <button id="btn-pause-map" class="btn-gothic">MAPA CARTOGRÁFICO [N]</button>
+          <button id="btn-pause-journal" class="btn-gothic">DIARIO DE MISIONES [M]</button>
+          <button id="btn-pause-settings" class="btn-gothic">AJUSTES Y CONTROLES</button>
+          <button id="btn-pause-sanctuary" class="btn-gothic">REGRESAR AL SANTUARIO</button>
+          <button id="btn-pause-menu" class="btn-gothic btn-danger">MENÚ PRINCIPAL</button>
         </div>
       </div>
     </div>
 
-    <!-- Toast Notification Container for Achievements -->
-    <div id="achievement-toast-container" class="achievement-toast-container"></div>
-
-    <!-- Death / Game Over Screen -->
-    <div id="death-screen" class="screen-overlay hidden">
-      <h2 data-i18n="death.title">Has Perecido</h2>
-      <p id="death-message">¡El jugador ha muerto!</p>
-
-      <!-- Run Summary Card -->
-      <div id="death-run-summary" class="run-summary-container"></div>
-
-      <div class="menu-buttons" style="margin-top: 14px;">
-        <button id="btn-copy-death-record" class="btn-infernal btn-copy-record" style="background: rgba(30, 41, 59, 0.9); border-color: #38bdf8;" data-i18n="summary.copy">📋 Copiar Récord</button>
-        <button id="btn-respawn" class="btn-infernal" data-i18n="death.retry">Reintentar</button>
-        <button id="btn-death-menu" class="btn-infernal btn-danger" data-i18n="death.menu">Menú Principal</button>
-      </div>
-    </div>
-
-    <!-- Victory Screen -->
-    <div id="victory-screen" class="screen-overlay hidden">
-      <h2 class="game-title" style="font-size: 44px; color: var(--gold); text-shadow: 0 0 30px rgba(244, 208, 111, 0.9);" data-i18n="victory.title">¡Victoria y Ascensión!</h2>
-      <p id="victory-message" style="font-size: 18px; margin-bottom: 18px; text-align: center; max-width: 650px;"></p>
-
-      <!-- Run Summary Card -->
-      <div id="victory-run-summary" class="run-summary-container"></div>
-
-      <div class="menu-buttons" style="margin-top: 14px;">
-        <button id="btn-copy-victory-record" class="btn-infernal btn-copy-record" style="background: rgba(30, 41, 59, 0.9); border-color: #ffd700;" data-i18n="summary.copy">📋 Copiar Récord</button>
-        <button id="btn-victory-next" class="btn-infernal" data-i18n="victory.continue">Continuar Ascenso</button>
-      </div>
-    </div>
-
-    <!-- Sanctuary Modal (Permanent Upgrades & Prestige) -->
-    <!-- Skill Tree Modal (Árbol Marchito de las Almas) -->
-    <div id="sanctuary-modal" class="screen-overlay hidden" style="z-index: 9500;">
-      <div class="sanctuary-container tree-modal-container">
-        <div class="sanctuary-header">
-          <div class="sanctuary-title-wrap">
-            <h2 class="game-title" style="font-size: 26px; margin: 0; color: #ffd166; text-shadow: 0 0 20px rgba(255, 209, 102, 0.7);">🌳 Árbol Marchito de las Almas</h2>
-            <div class="sanctuary-subtitle">Despierta el poder latente alimentando las raíces y ramas marchitas con tus almas recolectadas</div>
-          </div>
-          <button id="btn-close-sanctuary" class="btn-modal-close" title="Cerrar">✕</button>
+    <!-- MODAL COMPARTIDO (ALTARES, RELIQUIAS, DIÁLOGOS, RESUMEN DE RUN) -->
+    <div id="modal-overlay" class="modal-backdrop hidden">
+      <div class="gothic-modal wide-modal">
+        <div class="modal-head">
+          <h2 id="modal-title">ALTAR</h2>
+          <p id="modal-subtitle"></p>
         </div>
-
-        <div class="sanctuary-wallet-bar">
-          <div class="wallet-stat"><span>🔮 Almas:</span> <b id="sanctuary-souls">0</b></div>
-          <div class="wallet-stat"><span>💠 Humanidad:</span> <b id="sanctuary-shards">0</b></div>
-          <div class="wallet-stat"><span>🔥 Cenizas:</span> <b id="sanctuary-ashes">0</b></div>
-          <div class="wallet-stat"><span>⚡ Multiplicador:</span> <b id="sanctuary-mult">+0%</b></div>
-        </div>
-
-        <div class="sanctuary-tabs">
-          <button id="tab-btn-upgrades" class="sanctuary-tab-btn active">🌳 Árbol de Habilidades</button>
-          <button id="tab-btn-prestige" class="sanctuary-tab-btn">🔥 Penitencia y Cenizas</button>
-        </div>
-
-        <!-- Skill Tree Tab Panel -->
-        <div id="sanctuary-tab-upgrades" class="sanctuary-tab-panel tree-tab-panel">
-          <div class="skill-tree-layout">
-            <!-- Left Side: Interactive Tree Canvas Stage -->
-            <div class="tree-stage-wrapper">
-              <svg id="tree-branches-svg" class="tree-branches-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="branch-grad-active" x1="0%" y1="100%" x2="0%" y2="0%">
-                    <stop offset="0%" stop-color="#ffd166" />
-                    <stop offset="50%" stop-color="#ff0054" />
-                    <stop offset="100%" stop-color="#9d4edd" />
-                  </linearGradient>
-                  <linearGradient id="branch-grad-dormant" x1="0%" y1="100%" x2="0%" y2="0%">
-                    <stop offset="0%" stop-color="#2a1625" />
-                    <stop offset="100%" stop-color="#140a18" />
-                  </linearGradient>
-                </defs>
-                <g id="tree-branches-group"></g>
-              </svg>
-              <!-- Interactive Node Orbs -->
-              <div id="tree-nodes-container" class="tree-nodes-container"></div>
-              <!-- Zone Labels -->
-              <div class="tree-zone-label zone-crown">COPA CELESTIAL</div>
-              <div class="tree-zone-label zone-branches">RAMAS ARCANAS</div>
-              <div class="tree-zone-label zone-trunk">TRONCO DEL COMBATE</div>
-              <div class="tree-zone-label zone-roots">RAÍCES DEL AVERNO</div>
-            </div>
-
-            <!-- Right Side: Node Inspector Card -->
-            <div id="tree-node-inspector" class="tree-node-inspector">
-              <div id="inspector-empty-state" class="inspector-empty-state">
-                <div class="inspector-empty-icon">🌳</div>
-                <div class="inspector-empty-title">Selecciona una Mejora</div>
-                <p>Elige un nodo del árbol para ver su efecto y mejorarlo con almas.</p>
-              </div>
-              <div id="inspector-card-content" class="inspector-card-content hidden">
-                <div class="inspector-header">
-                  <div id="inspector-node-icon" class="inspector-node-icon">❤️</div>
-                  <div class="inspector-title-meta">
-                    <h3 id="inspector-node-name" class="inspector-node-name">Raíz de Vitalidad</h3>
-                    <div id="inspector-node-category" class="inspector-node-category">Raíces del Averno • Tier 1</div>
-                  </div>
-                  <div id="inspector-node-level" class="inspector-node-level">Nv. 0/5</div>
-                </div>
-
-                <div class="inspector-body">
-                  <p id="inspector-node-desc" class="inspector-node-desc">Aumenta la vitalidad de Kael.</p>
-                  <div class="inspector-stat-comparison">
-                    <div class="stat-compare-box">
-                      <span class="compare-label">Efecto Actual</span>
-                      <b id="inspector-current-stat">+0 HP</b>
-                    </div>
-                    <div class="stat-compare-arrow">➔</div>
-                    <div class="stat-compare-box next">
-                      <span class="compare-label">Siguiente Nivel</span>
-                      <b id="inspector-next-stat">+15 HP</b>
-                    </div>
-                  </div>
-
-                  <div id="inspector-prereq-box" class="inspector-prereq-box hidden">
-                    <span class="prereq-icon">🔒</span>
-                    <span id="inspector-prereq-text">Requiere: Desbloquear nodo anterior</span>
-                  </div>
-                </div>
-
-                <div class="inspector-footer">
-                  <button id="btn-buy-tree-node" class="btn-infernal btn-tree-upgrade">
-                    <span id="btn-buy-node-label">Mejorar Nodo</span>
-                    <b id="btn-buy-node-cost">50 🔮</b>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Hidden fallback for any legacy code referencing upgrades-grid -->
-          <div id="upgrades-grid" style="display:none;"></div>
-        </div>
-
-        <!-- Prestige Tab -->
-        <div id="sanctuary-tab-prestige" class="sanctuary-tab-panel hidden">
-          <div class="prestige-card">
-            <h3 style="color:var(--flame); font-size:20px; margin-bottom:8px;">Penitencia de Cenizas</h3>
-            <p style="font-size:14px; line-height:1.4; color:var(--text); margin-bottom:12px;">Reinicia tus mejoras básicas del árbol para obtener <b>Cenizas permanentes</b>.</p>
-            <div class="prestige-perks-box">
-              <div class="perk-line">🔥 Cada Ceniza otorga <b>+15% permanente</b> a estadísticas y almas.</div>
-              <div class="perk-line">💠 Los <b>Fragmentos de Humanidad</b> y el Doble Salto se conservan siempre.</div>
-            </div>
-            <div class="prestige-calc-box">
-              <div>Cenizas actuales: <span id="prestige-current-ashes" style="color:var(--flame);font-weight:bold;">0</span></div>
-              <div>Cenizas al renacer: <span id="prestige-pending-ashes" style="color:var(--gold);font-weight:bold;font-size:20px;">0</span></div>
-            </div>
-            <button id="btn-perform-prestige" class="btn-infernal" style="margin-top:14px; width:100%;">Realizar Penitencia</button>
-          </div>
+        <div id="modal-body" class="modal-body"></div>
+        <div class="modal-foot">
+          <button id="modal-close" class="btn-gothic">CERRAR [ESC]</button>
         </div>
       </div>
     </div>
 
-    <!-- Cofre de Bendición (Gracia) Modal -->
-    <div id="boon-modal" class="screen-overlay hidden">
-      <div class="boon-modal-container">
-        <h2 class="game-title" style="font-size: 26px; margin-bottom: 6px; color: var(--gold); text-shadow: 0 0 20px rgba(244, 208, 111, 0.8);">Cofre Sagrado</h2>
-        <div class="boon-modal-subtitle">Elige una bendición para tu partida:</div>
-        <div id="boon-cards-container" class="boon-cards-container"></div>
-        <div class="modal-footer-actions">
-          <button id="btn-boon-reroll" class="btn-infernal btn-reroll">🎲 Barajar (15 🔮)</button>
+    <!-- PANEL DE CÓDICE -->
+    <div id="codex-panel" class="modal-backdrop hidden">
+      <div class="gothic-modal wide-modal">
+        <div class="modal-head">
+          <h2>CÓDICE DEL AVERNO</h2>
+          <p>Registros de bestias caídas y reliquias ancestrales.</p>
+        </div>
+        <div id="codex-body" class="modal-body scroll-body"></div>
+        <div class="modal-foot">
+          <button id="btn-close-codex" class="btn-gothic">CERRAR</button>
         </div>
       </div>
     </div>
 
-    <!-- Ascenso del Alma (HUD Flotante de Selección Rápida en Tiempo Real) -->
-    <div id="level-up-modal" class="quick-levelup-hud hidden" role="region" aria-label="Selección de Ascenso del Alma">
-      <div class="quick-levelup-container">
-        <div class="quick-levelup-header">
-          <div class="quick-levelup-title-row">
-            <span class="quick-levelup-title"><span class="levelup-flash-icon">⚡</span> ¡NIVEL SUBIDO!</span>
-            <span class="quick-levelup-level">Nivel <span id="modal-run-level">2</span></span>
-            <span id="quick-levelup-queue-badge" class="quick-levelup-queue hidden">+0 en cola</span>
-          </div>
-          <div class="quick-levelup-hint">
-            Elige con <span class="hotkey-pill">[1]</span> <span class="hotkey-pill">[2]</span> <span class="hotkey-pill">[3]</span> o haz clic
-          </div>
+    <!-- PANEL DE AJUSTES -->
+    <div id="settings-panel" class="modal-backdrop hidden">
+      <div class="gothic-modal medium-modal">
+        <div class="modal-head">
+          <h2>AJUSTES Y CONTROLES</h2>
+          <p>Personaliza audio, iluminación y asignación de teclas.</p>
         </div>
-        <div id="levelup-cards-container" class="quick-levelup-cards-grid boon-cards-container"></div>
-        <div class="quick-levelup-footer">
-          <button id="btn-levelup-reroll" class="btn-quick-reroll" title="Atajo: Tecla [R] / Mando (Y)">
-            <span class="hotkey-pill small">[R]</span> 🎲 Barajar (15 🔮)
-          </button>
+        <div id="settings-body" class="modal-body scroll-body"></div>
+        <div class="modal-foot settings-foot">
+          <button id="btn-reset-save" class="btn-gothic btn-danger">REINICIAR PROGRESO</button>
+          <button id="btn-close-settings" class="btn-gothic btn-primary">GUARDAR Y CERRAR</button>
         </div>
-      </div>
-    </div>
-
-    <!-- Slot Machine Modal (Ruleta de Armas) -->
-    <div id="slot-machine-modal" class="screen-overlay hidden" style="z-index: 9500;">
-      <div class="slot-machine-container">
-        <div class="slot-header">
-          <div class="slot-title-wrap">
-            <h2 class="game-title" style="font-size: 24px; margin: 0; color: #ffd166; text-shadow: 0 0 20px rgba(255, 209, 102, 0.8);">⚔️ Ruleta de Armas</h2>
-            <div class="slot-subtitle">80 Almas por giro. Alinea 3 sellos iguales para obtener un arma inicial.</div>
-          </div>
-          <button id="btn-close-slot" class="btn-modal-close" title="Cerrar">✕</button>
-        </div>
-
-        <div class="slot-wallet-bar">
-          <div class="slot-wallet-item"><span>🔮 Tus Almas:</span> <b id="slot-player-souls">0</b></div>
-          <div class="slot-wallet-item slot-cost-badge"><span>Coste:</span> <b>80 🔮</b></div>
-          <div class="slot-wallet-item"><span>Armas:</span> <b id="slot-current-weapons">0 equipadas</b></div>
-        </div>
-
-        <!-- The Slot Machine Cabinet -->
-        <div class="slot-cabinet">
-          <div class="slot-cabinet-top-lights">
-            <span class="slot-bulb"></span><span class="slot-bulb"></span><span class="slot-bulb"></span><span class="slot-bulb"></span><span class="slot-bulb"></span><span class="slot-bulb"></span><span class="slot-bulb"></span>
-          </div>
-
-          <div class="slot-display-stage">
-            <!-- 3 Spinning Reels -->
-            <div class="slot-reels-housing">
-              <div class="slot-reel-window" id="slot-reel-1">
-                <div class="slot-reel-strip" id="reel-strip-1">
-                  <div class="slot-symbol">✝️</div>
-                </div>
-              </div>
-              <div class="slot-reel-separator"></div>
-              <div class="slot-reel-window" id="slot-reel-2">
-                <div class="slot-reel-strip" id="reel-strip-2">
-                  <div class="slot-symbol">☄️</div>
-                </div>
-              </div>
-              <div class="slot-reel-separator"></div>
-              <div class="slot-reel-window" id="slot-reel-3">
-                <div class="slot-reel-strip" id="reel-strip-3">
-                  <div class="slot-symbol">⚡</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Mechanical Lever -->
-            <div class="slot-lever-container" id="slot-lever-hitbox" title="¡Accionar el Mecanismo!">
-              <div class="slot-lever-base"></div>
-              <div class="slot-lever-shaft" id="slot-lever-shaft">
-                <div class="slot-lever-knob"></div>
-              </div>
-            </div>
-          </div>
-
-          <div id="slot-status-box" class="slot-status-box">
-            Gira la palanca o pulsa el botón. 3 sellos = Arma | 2 sellos = +25 🔮
-          </div>
-        </div>
-
-        <div class="slot-footer-actions">
-          <button id="btn-spin-slot" class="btn-infernal btn-gold" style="font-size: 15px; padding: 12px 28px;">Girar (80 🔮)</button>
-          <button id="btn-slot-start-run" class="btn-infernal btn-secondary">Comenzar Partida ➔</button>
-        </div>
-
-        <div class="slot-disclaimer-note">
-          ⚠️ <b>Nota:</b> El arma inicial se pierde al morir. El uso de la ruleta es opcional.
-        </div>
-      </div>
-    </div>
-
-    <!-- Hermit Shop Modal (Tienda del Ermitaño) -->
-    <div id="hermit-shop-modal" class="screen-overlay hidden" style="z-index: 9600;">
-      <div class="sanctuary-container hermit-shop-container" style="max-width: 680px;">
-        <div class="sanctuary-header">
-          <div class="sanctuary-title-wrap">
-            <h2 class="game-title" style="font-size: 24px; margin: 0; color: #f59e0b;">Tienda del Ermitaño</h2>
-            <div class="sanctuary-subtitle">Compra reliquias y bendiciones con tus almas.</div>
-          </div>
-          <button id="btn-close-hermit-shop" class="btn-modal-close" title="Cerrar">✕</button>
-        </div>
-
-        <div class="sanctuary-wallet-bar">
-          <div class="wallet-stat"><span>🔮 Almas:</span> <b id="hermit-shop-souls">0</b></div>
-          <div class="wallet-stat"><span>❤️ Salud:</span> <b id="hermit-shop-hp">100/100</b></div>
-          <div class="wallet-stat"><span>🪶 Reliquias:</span> <b id="hermit-shop-relics-count">0</b></div>
-        </div>
-
-        <div id="hermit-shop-grid" class="upgrades-grid" style="margin-top: 14px; max-height: 380px; overflow-y: auto;">
-          <!-- Populated dynamically via JS -->
-        </div>
-
-        <div class="modal-footer-actions" style="margin-top: 16px; display: flex; justify-content: center;">
-          <button id="btn-hermit-shop-done" class="btn-infernal" style="min-width: 220px;">Continuar Partida ➔</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Blood Altar / Dark Pact Modal -->
-    <div id="blood-altar-modal" class="screen-overlay hidden" style="z-index: 9650;">
-      <div class="sanctuary-container blood-altar-container" style="max-width: 640px; border-color: #ef4444; box-shadow: 0 0 45px rgba(239, 68, 68, 0.45); background: radial-gradient(circle at 50% 10%, #20050a 0%, #0c0205 100%);">
-        <div class="sanctuary-header" style="border-bottom: 2px solid rgba(239, 68, 68, 0.4);">
-          <div class="sanctuary-title-wrap">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 28px; filter: drop-shadow(0 0 8px #ef4444);">🩸</span>
-              <h2 class="game-title" style="font-size: 24px; margin: 0; color: #ef4444; text-shadow: 0 0 16px rgba(239, 68, 68, 0.8);">Altar de Sangre</h2>
-            </div>
-            <div class="sanctuary-subtitle" style="color: #fca5a5;">Sacrifica vitalidad a cambio de poder oscuro.</div>
-          </div>
-          <button id="btn-close-blood-altar" class="btn-modal-close" title="Rechazar y Cerrar">✕</button>
-        </div>
-
-        <div class="sanctuary-wallet-bar" style="border-color: rgba(239, 68, 68, 0.3); background: rgba(20, 4, 8, 0.8);">
-          <div class="wallet-stat"><span style="color: #fca5a5;">❤️ Salud Actual:</span> <b id="blood-altar-current-hp" style="color: #ef4444;">100/100</b></div>
-          <div class="wallet-stat"><span style="color: #ddd;">🔮 Almas:</span> <b id="blood-altar-souls">0</b></div>
-        </div>
-
-        <div class="blood-pacts-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px;">
-          <!-- Pact Option 1: Blood Toll for Souls -->
-          <div class="blood-pact-card" style="background: rgba(24, 6, 12, 0.85); border: 2px solid #881337; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s ease;">
-            <div>
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                <span style="font-size: 22px;">🍷</span>
-                <span style="font-size: 11px; font-weight: bold; background: #881337; color: #fecdd3; padding: 2px 8px; border-radius: 12px;">SACRIFICIO</span>
-              </div>
-              <h3 style="font-size: 16px; color: #fecdd3; margin: 0 0 6px 0;">Sangría Menor</h3>
-              <p style="font-size: 13px; color: #cbd5e1; line-height: 1.35; margin: 0 0 10px 0;">
-                Sacrifica salud inmediata a cambio de almas.
-              </p>
-              <div style="font-size: 13px; margin-bottom: 4px; color: #ff6b6b; font-weight: bold;">
-                Coste: -30 HP Inmediatos
-              </div>
-              <div style="font-size: 13px; color: #38bdf8; font-weight: bold;">
-                Recompensa: +180 Almas (🔮)
-              </div>
-            </div>
-            <button id="btn-pact-souls" class="btn-infernal" style="margin-top: 14px; width: 100%; border-color: #e11d48; background: rgba(159, 18, 57, 0.6); font-size: 12px; padding: 8px 12px;">
-              Aceptar Sangría
-            </button>
-          </div>
-
-          <!-- Pact Option 2: Max HP for Cursed Legendary Boon -->
-          <div class="blood-pact-card" style="background: rgba(24, 6, 12, 0.85); border: 2px solid #b91c1c; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.25s ease; box-shadow: 0 0 15px rgba(185, 28, 28, 0.25);">
-            <div>
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                <span style="font-size: 22px;">💀</span>
-                <span style="font-size: 11px; font-weight: bold; background: #b91c1c; color: #fee2e2; padding: 2px 8px; border-radius: 12px;">PACTO MALDITO</span>
-              </div>
-              <h3 style="font-size: 16px; color: #fca5a5; margin: 0 0 6px 0;">Pacto de Obsidiana</h3>
-              <p style="font-size: 13px; color: #cbd5e1; line-height: 1.35; margin: 0 0 10px 0;">
-                Reduce tu salud máxima a cambio de gran poder de ataque.
-              </p>
-              <div style="font-size: 13px; margin-bottom: 4px; color: #ef4444; font-weight: bold;">
-                Coste: -15 HP Máximo
-              </div>
-              <div style="font-size: 13px; color: #ffd700; font-weight: bold;" id="blood-altar-boon-name">
-                Recompensa: +35% Daño
-              </div>
-            </div>
-            <button id="btn-pact-curse" class="btn-infernal" style="margin-top: 14px; width: 100%; border-color: #ef4444; background: rgba(185, 28, 28, 0.7); font-size: 12px; padding: 8px 12px;">
-              Aceptar Pacto
-            </button>
-          </div>
-        </div>
-
-        <div class="modal-footer-actions" style="margin-top: 18px; display: flex; justify-content: center;">
-          <button id="btn-blood-altar-decline" class="btn-infernal" style="min-width: 180px; background: rgba(30, 20, 25, 0.8);">Rechazar y Marcharse</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Reset Progress Confirmation Modal -->
-    <div id="reset-confirm-modal" class="screen-overlay hidden" style="z-index: 10000;">
-      <div class="sanctuary-container" style="max-width: 480px; text-align: center; padding: 28px; border-color: #ff3333; box-shadow: 0 0 35px rgba(255, 51, 51, 0.4);">
-        <h2 class="game-title" style="font-size: 24px; color: #ff4d4d; margin-bottom: 12px;">⚠️ Reiniciar Progreso</h2>
-        <p style="font-size: 15px; line-height: 1.5; color: #e0e0e0; margin-bottom: 20px;">
-          ¿Seguro que deseas reiniciar tu partida? Se borrarán todas las almas, mejoras y estadísticas.<br><br>
-          <span style="color: #ff8888; font-weight: bold;">Esta acción no se puede deshacer.</span>
-        </p>
-        <div style="display: flex; gap: 14px; justify-content: center;">
-          <button id="btn-confirm-reset" class="btn-infernal btn-danger" style="border-color: #ff4d4d; background: rgba(180, 20, 30, 0.8); color: #fff;">Sí, Borrar</button>
-          <button id="btn-cancel-reset" class="btn-infernal">Cancelar</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Reset Success Feedback Toast -->
-    <div id="reset-toast" class="hidden" style="position: absolute; top: 24px; left: 50%; transform: translateX(-50%); background: rgba(30, 10, 15, 0.95); border: 2px solid #ff4d4d; color: #ffdddd; padding: 12px 26px; border-radius: 8px; font-family: var(--font-pixel); font-size: 16px; font-weight: bold; z-index: 10001; pointer-events: none; box-shadow: 0 0 25px rgba(255, 77, 77, 0.6); text-align: center;">
-      ✓ Progreso reiniciado con éxito
-    </div>
-
-    <!-- Virtual Controls for Mobile / Tablets -->
-    <div id="virtual-controls">
-      <!-- 4-Way D-Pad for running and climbing ladders -->
-      <div class="touch-dpad-container">
-        <div class="touch-dpad-cross">
-          <button id="btn-touch-up" class="touch-btn dpad-btn dpad-up" aria-label="Subir / Trepar">▲</button>
-          <button id="btn-touch-left" class="touch-btn dpad-btn dpad-left" aria-label="Izquierda">◀</button>
-          <div class="dpad-center"></div>
-          <button id="btn-touch-right" class="touch-btn dpad-btn dpad-right" aria-label="Derecha">▶</button>
-          <button id="btn-touch-down" class="touch-btn dpad-btn dpad-down" aria-label="Bajar / Descender">▼</button>
-        </div>
-      </div>
-
-      <!-- Action Buttons Cluster -->
-      <div class="touch-actions">
-        <button id="btn-touch-interact" class="touch-btn action-btn action-interact" aria-label="Interactuar / Abrir">
-          <span class="action-icon">✋</span>
-          <span class="action-label">E</span>
-        </button>
-        <button id="btn-touch-attack" class="touch-btn action-btn action-attack" aria-label="Atacar">
-          <span class="action-icon">⚔</span>
-        </button>
-        <button id="btn-touch-jump" class="touch-btn action-btn action-jump" aria-label="Saltar">
-          <span class="action-icon">🦘</span>
-          <span class="action-sub">▲</span>
-        </button>
       </div>
     </div>
   </div>
 
-  <!-- Game Scripts -->
-  <script src="js/audio.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/particles.js"></script>
-  <script src="js/dialogues.js"></script>
-  <script src="js/progression.js"></script>
-  <script src="js/levels.js"></script>
-  <script src="js/entities.js"></script>
-  <script src="js/weapons.js"></script>
-  <script src="js/cutscenes.js"></script>
-  <script src="js/localization.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/game.bundle.js"></script>
 </body>
 </html>

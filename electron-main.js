@@ -1,6 +1,12 @@
 const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
 const path = require('path');
 
+// Aceleración de hardware segura y temporizadores de alta precisión (evitando switches inestables como zero-copy o ignore-gpu-blocklist).
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('enable-highres-timer');
+
 // Handle exit command from in-game UI
 ipcMain.on('app-quit', () => {
   app.quit();
@@ -62,6 +68,30 @@ function createWindow() {
         mainWindow.webContents.toggleDevTools();
         event.preventDefault();
       }
+      // F5 or Ctrl+R for quick soft recovery reload if ever needed
+      if (input.key === 'F5' || (input.control && !input.shift && input.key.toLowerCase() === 'r')) {
+        mainWindow.webContents.reloadIgnoringCache();
+        event.preventDefault();
+      }
+    }
+  });
+
+  // Self-healing watchdog if Chromium renderer process or GPU crashes
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    console.error('[Electron] Render process gone:', details && details.reason);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      setTimeout(() => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.loadFile(path.join(__dirname, 'index.html'));
+        }
+      }, 300);
+    }
+  });
+
+  mainWindow.on('unresponsive', () => {
+    console.warn('[Electron] Window became unresponsive, attempting soft recovery...');
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.reload();
     }
   });
 

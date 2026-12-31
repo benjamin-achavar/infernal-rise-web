@@ -7,20 +7,24 @@
   "author": "Benja",
   "license": "MIT",
   "scripts": {
-    "start": "electron .",
-    "dev": "electron .",
-    "pack": "electron-builder --dir",
-    "dist": "electron-builder --win portable",
-    "dist:win": "electron-builder --win",
-    "dist:installer": "electron-builder --win nsis",
-    "dist:portable": "electron-builder --win portable",
+    "build": "esbuild src/main.js --bundle --outfile=js/game.bundle.js --format=iife --sourcemap",
+    "build:prod": "esbuild src/main.js --bundle --outfile=js/game.bundle.js --format=iife --minify",
+    "test": "node tests/run-tests.js",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron .",
+    "pack": "npm run build:prod && electron-builder --dir",
+    "dist": "npm run build:prod && electron-builder --win portable",
+    "dist:win": "npm run build:prod && electron-builder --win",
+    "dist:installer": "npm run build:prod && electron-builder --win nsis",
+    "dist:portable": "npm run build:prod && electron-builder --win portable",
     "deploy:itch": "node scripts/deploy-itch.js",
     "deploy:itch:portable": "node scripts/deploy-itch.js portable",
     "deploy:itch:installer": "node scripts/deploy-itch.js installer"
   },
   "devDependencies": {
     "electron": "^34.5.8",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "esbuild": "^0.28.2"
   },
   "build": {
     "appId": "com.infernalrise.game",
